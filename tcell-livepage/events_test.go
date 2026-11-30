@@ -120,10 +120,33 @@ func TestInjectMouse(t *testing.T) {
 	}
 
 	// clamp out-of-bounds positions
-	s.injectMouse(&domInput{Action: "move", X: 999, Y: 999})
+	s.injectMouse(&domInput{Action: "move", X: 999, Y: 999, Buttons: 1})
 	ev = pollMouse(t, s)
 	if x, y := ev.Position(); x != 9 || y != 4 {
 		t.Fatalf("not clamped: %d,%d", x, y)
+	}
+}
+
+func TestInjectMouseHover(t *testing.T) {
+	s := newTestScreen(t, 10, 5)
+
+	// hover moves are opt-in
+	s.injectMouse(&domInput{Action: "move", X: 2, Y: 2})
+	if s.HasPendingEvent() {
+		t.Fatal("unexpected hover move")
+	}
+
+	// drag moves are always forwarded
+	s.injectMouse(&domInput{Action: "move", X: 2, Y: 2, Buttons: 1})
+	if !s.HasPendingEvent() {
+		t.Fatal("missing drag move")
+	}
+	s.PollEvent()
+
+	s.mouseMove.Hover = true
+	s.injectMouse(&domInput{Action: "move", X: 2, Y: 2})
+	if !s.HasPendingEvent() {
+		t.Fatal("missing hover move")
 	}
 }
 

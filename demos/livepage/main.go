@@ -46,8 +46,9 @@ func main() {
 
 	ctx := context.Background()
 	screen, err := tclive.NewScreen(ctx, tclive.Opts{
-		Cols: 100,
-		Rows: 30,
+		Cols:      100,
+		Rows:      30,
+		MouseMove: tclive.MouseMove{Hover: true},
 		Live: lp.Opts{
 			DiffHtml: true,
 			Debounce: 10 * time.Millisecond,

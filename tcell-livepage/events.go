@@ -171,6 +171,10 @@ func (s *Screen) injectMouse(in *domInput) {
 		if in.Action == "down" && mask == 0 {
 			mask = browserButton(in.Button)
 		}
+		// hover moves are opt-in; drag moves are always forwarded
+		if in.Action == "move" && in.Buttons == 0 && !s.mouseMove.Hover {
+			return
+		}
 	default:
 		return
 	}

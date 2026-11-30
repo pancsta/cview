@@ -112,18 +112,27 @@ const screenJS = `(function () {
     return m;
   }
 
+  function hoverEnabled() {
+    var el = screenEl();
+    return !!(el && el.dataset.mouseHover === '1');
+  }
+
   function sendMove(e) {
+    if (e.buttons === 0) {
+      // The release happened outside the window.
+      if (pressed) {
+        releaseAll();
+        return;
+      }
+      // Hover moves are opt-in; drag moves are always forwarded.
+      if (!hoverEnabled()) return;
+    }
     var now = Date.now();
     if (now - lastMove < MOVE_MS) return;
     lastMove = now;
     var p = cellAt(e.clientX, e.clientY, e.buttons !== 0);
     if (!p) return;
     lastCell = p;
-    // The release happened outside the window.
-    if (pressed && e.buttons === 0) {
-      send('tcell-mouse', {action: 'up', x: p.x, y: p.y, button: 0, buttons: 0});
-      pressed = 0;
-    }
     var d = mods(e);
     d.action = 'move';
     d.x = p.x;

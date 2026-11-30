@@ -46,6 +46,13 @@ func DefaultTheme() Theme {
 	}
 }
 
+// MouseMove configures mouse motion forwarding from the browser.
+type MouseMove struct {
+	// Hover forwards motion while no button is pressed. Default false. Drag
+	// moves, i.e. motion with a button held, are always forwarded.
+	Hover bool
+}
+
 // Opts configures a [Screen].
 type Opts struct {
 	// Cols and Rows are the initial grid dimensions before the browser reports
@@ -63,6 +70,8 @@ type Opts struct {
 	// using a trailing refresh. Zero means no throttling. Use it for
 	// applications which draw frequently, e.g. 100ms for ~10fps.
 	RefreshInterval time.Duration
+	// MouseMove configures mouse motion events. Hover moves are opt-in.
+	MouseMove MouseMove
 	// Live holds the livepage options. HtmlPage is wrapped to inject the
 	// screen's CSS and JS. Debounce defaults to 20ms.
 	Live lp.Opts
@@ -86,6 +95,7 @@ type Screen struct {
 	theme      Theme
 	fontSize   int
 	fontFamily string
+	mouseMove  MouseMove
 
 	refreshInterval time.Duration
 	// primed is set after the first refresh, so the initial frame is rendered
@@ -156,6 +166,7 @@ func NewScreen(ctx context.Context, opts Opts) (*Screen, error) {
 		theme:            opts.Theme,
 		fontSize:         opts.FontSize,
 		fontFamily:       opts.FontFamily,
+		mouseMove:        opts.MouseMove,
 		refreshInterval:  opts.RefreshInterval,
 		dirty:            true,
 		styles:           map[tcell.Style]string{},

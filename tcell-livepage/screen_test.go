@@ -72,6 +72,7 @@ func TestPage(t *testing.T) {
 		`class="tcell-screen"`,
 		`data-cols="20"`,
 		`data-rows="6"`,
+		`data-mouse-hover="0"`,
 		`class="tcell-grid"`,
 		`<style>`,
 		`__tcellScreen`,
@@ -80,6 +81,25 @@ func TestPage(t *testing.T) {
 		if !strings.Contains(html, want) {
 			t.Fatalf("missing %q in page", want)
 		}
+	}
+}
+
+func TestPageMouseHover(t *testing.T) {
+	_, srv := newTestServerOpts(t, func(opts *Opts) {
+		opts.MouseMove.Hover = true
+	})
+
+	res, err := srv.Client().Get(srv.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(body), `data-mouse-hover="1"`) {
+		t.Fatal("missing data-mouse-hover=\"1\"")
 	}
 }
 
